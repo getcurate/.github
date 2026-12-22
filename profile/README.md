@@ -1,11 +1,9 @@
 <p align="center">
-  <a href="https://github.com/getcurate/reel-studio">
-    <img src="https://raw.githubusercontent.com/getcurate/reel-studio/main/docs/images/reel.png" width="720" alt="Reel Studio: a finished reel in a phone preview, the list of what it did, and a box for notes">
-  </a>
+  <img src="https://github.com/getcurate/.github/raw/main/brand/curate-mark-ink-1024.png" width="120" alt="Curate Technologies logo">
 </p>
 
-**[Reel Studio](https://github.com/getcurate/reel-studio)** is an all-in-one content creation platform for making short-form video and growing your audience, at scale. Turn a raw talking-head video into polished shorts, edit them in a best-in-class desktop app, and share them across all your socials. Use your existing Claude Code or Codex subscription(s).
+**Curate Technologies LLC** builds **[Outshoot](https://outshoot.studio)**, a proprietary iOS video studio for short-form creators. Plan your video, film takes on iPhone, and let AI cut, caption, and edit your reel from plain-English notes.
 
-Open source under AGPL-3.0. Signed builds at [getreelstudio.com](https://getreelstudio.com).
+Learn more at [outshoot.studio](https://outshoot.studio).
 
-<sub>oss@curateapp.dev</sub>
+<sub>support@outshoot.studio</sub>
