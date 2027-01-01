@@ -1,0 +1,55 @@
+name: Columbia queue verification
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  check:
+    if: >-
+      github.repository_owner == 'getcurate' &&
+      github.event_name == 'repository_dispatch' &&
+      github.event.action == 'queue-verify' &&
+      github.event.client_payload.repository == github.repository &&
+      github.ref_name == github.event.repository.default_branch &&
+      github.workflow_ref == format('{0}/.github/workflows/queue-check.yml@{1}', github.repository, github.ref)
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","Linux","X64","reel-linux","reel-no-windows"]') || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    steps:
+      - name: Validate dispatch
+        shell: bash
+        env:
+          SHA: ${{ github.event.client_payload.sha }}
+          REF: ${{ github.event.client_payload.ref }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$REF" == "refs/heads/queue/c-${SHA:0:12}" ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.client_payload.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify the staged commit
+        shell: bash
+        env:
+          SHA: ${{ github.event.client_payload.sha }}
+          BASE: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SHA"
+          git merge-base --is-ancestor "$BASE" "$SHA"
+          if [[ -x ./check ]]; then
+            ./check
+          elif [[ -f pnpm-lock.yaml && -f package.json ]]; then
+            manager=$(node -p "require('./package.json').packageManager")
+            [[ "$manager" =~ ^pnpm@([0-9]+\.[0-9]+\.[0-9]+)(\+sha[0-9]+\.[a-f0-9]+)?$ ]]
+            version="${BASH_REMATCH[1]}"
+            pnpm=(npm exec --yes --package="pnpm@$version" -- pnpm)
+            "${pnpm[@]}" install --frozen-lockfile
+            "${pnpm[@]}" run lint
+            "${pnpm[@]}" run typecheck
+            "${pnpm[@]}" run test
+          else
+            echo "::error::Provide an executable ./check or a pinned pnpm project with lint, typecheck and test scripts"
+            exit 1
+          fi
